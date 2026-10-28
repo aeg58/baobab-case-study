@@ -1,163 +1,192 @@
-# BAOBAB — Bilingual Publishing Platform
+<div align="center">
 
-> A code-free case study of a bilingual publishing website and editorial
-> management platform. Proprietary source, credentials, and unpublished client
-> material are intentionally excluded.
+# BAOBAB — Publishing Platform
 
-[Türkçe sürüm](README.tr.md) · [Architecture](docs/ARCHITECTURE.md) · [Feature map](docs/FEATURE-MAP.md)
+**Public catalogue and editorial admin for Baobab Yayınları, a comics and illustrated-books publisher**
 
-## Overview
+![Status](https://img.shields.io/badge/status-live%20since%20Oct%202026-2e7d32)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma)
+![SQLite](https://img.shields.io/badge/SQLite-003b57?logo=sqlite&logoColor=white)
+![Auth.js](https://img.shields.io/badge/Auth.js-5-7c3aed)
+![Docker](https://img.shields.io/badge/Docker-GHCR-2496ed?logo=docker&logoColor=white)
 
-BAOBAB is a Turkish and English publishing platform that combines a public
-catalog and editorial website with a custom administration panel. It manages
-books, authors, previews, events, articles, sales points, media, subscribers,
-homepage composition, and site-wide settings.
+Black Wool Project · **Developer** · Live site: **[baobabyayinlari.com](https://baobabyayinlari.com)** · [Türkçe](README.tr.md)
 
-| Area | Detail |
+<img src="docs/screenshots/02-book-page.jpg" alt="Book page on the live site" width="900">
+
+</div>
+
+> **About this repository.** BAOBAB is a commercial product built at Black Wool; its source code is
+> private. This is a case study. The public screenshots were taken from the live site on
+> 28 Oct 2026. Book covers and interior pages belong to Baobab Yayınları and appear only as they
+> appear on its own website.
+
+---
+
+## At a glance
+
+| | |
 |---|---|
-| Status | In client testing on its own domain; public launch pending |
-| Role | End-to-end product, architecture, and development ownership |
-| Product type | Bilingual public website and private content platform |
-| Content model | 14 connected data models with separate TR/EN fields |
-| Public scope | Case study only; application source remains private |
+| **Client** | Baobab Yayınları — comics, graphic novels and illustrated books |
+| **Live since** | October 2026 on the publisher's own domain; the publisher enters and updates its content itself |
+| **Public site** | Book catalogue, book pages with in-browser page preview, authors & illustrators, events, articles, sales points, newsletter |
+| **Admin** | Books, authors, collections, homepage showcase, events, articles, media library, SEO per page, legal texts with revision history, subscribers |
+| **Codebase** | 39 relational models · 59 screens · ~54,000 lines of TypeScript · 1,780 commits |
+| **Search visibility** | Metadata on 21 routes, sitemap, robots, structured data (JSON-LD) in 12 schema.org types |
+| **Commerce** | Orders, payments, refunds, shipments and returns modelled; checkout is in preview and not yet open to customers |
 
-## The Product Need
+<sub>Measured from the repository on 28 Oct 2026.</sub>
 
-A publishing website needs more than static book pages. Editors must be able
-to connect books with authors, organize previews, publish articles and events,
-manage media, update sales points, and maintain two languages without editing
-code.
+---
 
-The system was designed around those editorial relationships rather than as a
-collection of unrelated pages.
+## The problem
 
-## My Role
+The publisher's catalogue grows every season: new titles and volumes, authors who are also
+illustrators, translators, events, reading lists. Before this project, every change to the website
+needed someone technical. The publisher wanted a site that reads like one of its books — visual,
+calm, focused on covers and pages — and an admin where its own staff can publish a new book, change
+the homepage showcase or update a legal text **without touching code**, and without breaking links
+that are already shared or indexed.
 
-- owned the full product and development workflow;
-- translated publishing requirements into content models and admin flows;
-- designed the bilingual routing and content strategy;
-- implemented and reviewed public pages, server-side operations, and panel modules;
-- prepared the Linux, Nginx, and PM2 staging environment;
-- iterated on the product through stakeholder review and revision cycles.
+## What we built
 
-## Public Experience
+| Area | What it does |
+|---|---|
+| **Catalogue** | Books with categories, tags, collections (e.g. best-sellers), related books, formats and page counts |
+| **Book page** | Cover with its real aspect ratio, contributors with roles (author, illustrator, translator), description, and a **page-flip preview** of interior pages with thumbnails and full screen |
+| **Authors & illustrators** | Profiles linked to every book they worked on |
+| **Editorial** | Articles and events, each linked to books; rich-text editor with images from the site's own library |
+| **Homepage showcase** | Hero slides and homepage sections ordered from the admin |
+| **SEO** | Per-page titles and descriptions, sitemap, robots, JSON-LD (`Book`, `Person`, `Event`, `Article`, `Organization`, `BreadcrumbList`, `Offer`…), an `llms.txt` for AI crawlers |
+| **Legal** | Privacy, terms and KVKK texts edited in the admin, every change kept as a revision |
+| **Newsletter** | Subscription and one-click unsubscribe; subscriber export to CSV/Excel |
+| **Commerce (preview)** | Price, discount and stock movements; order, payment, refund, shipment and return models; packing slip printout — not yet open to customers |
 
-- Bilingual Turkish and English routes
-- Homepage with managed hero slides and content sections
-- Book catalog and detailed book pages
-- Interactive “pages from the book” preview
-- Author list and profile pages
-- Editorial articles, events, workshops, and sales points
-- Site search and newsletter registration
-- Privacy, data-protection, and terms pages
-- Sitemap, robots directives, JSON-LD, and structured SEO support
+---
 
-## Administration Experience
+## Screens
 
-- Dashboard and hero-slider management
-- Books, categories, previews, and author relationships
-- Authors, events, articles, and sales points
-- Central media library with search and trash workflow
-- Newsletter subscribers with CSV export
-- Turkish and English content fields
-- Site settings, account management, theme support, and section ordering
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/01-catalogue.jpg" alt="Catalogue"><br><sub><b>Catalogue.</b> The illustrated hero and the book list below are managed from the admin.</sub></td>
+<td width="50%"><img src="docs/screenshots/03-book-preview-flipbook.jpg" alt="Page preview"><br><sub><b>Page-flip preview.</b> Readers browse sample spreads in the browser, with thumbnails and full-screen mode.</sub></td>
+</tr>
+</table>
 
-## Key Engineering Challenge
+### Admin
 
-### One editorial model, two complete languages
+The publisher's staff work in a task-first admin: the dashboard opens with what they usually want
+to do, and every editor states when the change will be visible on the site.
 
-The main challenge was making multilingual content a first-class part of the
-data model rather than translating only interface labels.
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/04-admin-dashboard.jpg" alt="Admin dashboard"><br><sub><b>Dashboard.</b> Site status at a glance (announcement, showcase slides, homepage sections, menu, SEO fields, legal texts) and one card per common task.</sub></td>
+<td width="50%"><img src="docs/screenshots/05-admin-book-editor.jpg" alt="Book editor"><br><sub><b>Book editor.</b> Title, subtitle and description; cover from upload or the media library, with the recommended 2:3 size explained so covers are not cropped.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/06-admin-seo.jpg" alt="SEO fields"><br><sub><b>SEO fields.</b> Title and description per fixed page with length counters, a focus keyword note and a Google preview; book, author, article and event pages carry their own SEO in their records.</sub></td>
+<td><img src="docs/screenshots/07-admin-legal-editor.jpg" alt="Legal text editor"><br><sub><b>Legal texts.</b> KVKK, privacy and terms edited as ordered blocks with a live preview; saving stamps the "last updated" date and moves the previous version into the revision history.</sub></td>
+</tr>
+</table>
 
-Books, authors, events, articles, hero slides, and site sections carry separate
-Turkish and English content. Public routes are locale-aware, while the admin
-panel lets editors manage both versions within the same workflow. Missing or
-incomplete translations can therefore be handled deliberately instead of
-producing inconsistent pages.
+<sub>Admin screenshots taken on 28 Oct 2026; the admin address is covered.</sub>
+
+---
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Visitor["TR / EN visitor"] --> App["Next.js App Router"]
-    Editor["Authenticated editor"] --> Admin["Administration panel"]
-    Admin --> Actions["Server Actions"]
-    App --> Components["Server and client components"]
-    Actions --> Validation["Auth.js + Zod + sanitization"]
-    Components --> Prisma["Prisma ORM"]
-    Validation --> Prisma
-    Prisma --> DB[("SQLite in development<br/>PostgreSQL planned for production")]
-    Actions --> Media["Sharp image processing"]
-    App --> SEO["Sitemap, robots and JSON-LD"]
+    V[Visitor] -->|HTTPS| C[Caddy<br/>TLS]
+    E[Publisher staff] -->|HTTPS /admin| C
+    C --> A[Next.js 16 app<br/>container]
+    A -->|Prisma 7 · better-sqlite3| DB[(SQLite<br/>mounted volume)]
+    A --> M[(Media library<br/>mounted volume)]
+    subgraph Server[Linux server]
+      C
+      A
+      DB
+      M
+    end
+    GH[GitHub Actions] -->|tests → image| R[GHCR]
+    R -->|approved tag pulled| A
 ```
 
-See [Architecture](docs/ARCHITECTURE.md) for the editorial and deployment
-boundaries.
+Public pages are rendered on the server and cached; admin writes are **server actions** that
+validate input with Zod, write through Prisma and then revalidate exactly the pages they affect —
+so a new book appears on the catalogue, its author's page and the sitemap without a redeploy,
+while everything else stays cached.
 
-## Technology Stack
+---
 
-| Layer | Technologies |
+## Engineering decisions
+
+### 1. Changing a URL never breaks a shared link
+
+Books, authors and articles keep a **slug history**. When the publisher renames a title, the old
+address is stored and answers with a permanent redirect (308) to the new one; if a later item
+wants an old slug back, the history entry is released inside the same write.
+
+```mermaid
+flowchart LR
+    O["/kitaplar/old-title"] --> Q{slug exists?}
+    Q -- yes --> P[render book]
+    Q -- no --> H{in slug history?}
+    H -- yes --> R308["308 → /kitaplar/new-title"]
+    H -- no --> N[404]
+```
+
+### 2. Rich text is sanitized on the server, not trusted from the editor
+
+HTML from the Tiptap editor is never stored as-is. It passes an allow-list of tags on the server;
+images may only come from the site's own media library (no external URLs, so no tracking pixels or
+mixed content), and external links open in a new tab without leaking the referrer.
+
+### 3. Images serve the layout, not the other way round
+
+On upload, `sharp` reads each cover's real aspect ratio and dominant colour. The book page frames
+the cover in its own ratio instead of cropping it, lists tell the browser the right image size in
+advance (no layout shift), and the dominant colour — softened into a usable range — becomes the
+accent of that book's page.
+
+### 4. Admin login has a brake
+
+Passwords are stored with bcrypt (cost 12). Failed logins are counted per e-mail **and** IP;
+after too many attempts that pair is locked for a period. This closed a gap found in our own
+security check: without it, unlimited attempts allowed both password guessing and CPU exhaustion
+through repeated bcrypt comparisons.
+
+### 5. Tests run before an image exists
+
+The CI pipeline runs the sales and cache test suites on an empty, migrated database before it
+builds the Docker image; only a green run produces an image, tagged with its commit. The image is
+built without a database, and the GitHub Actions it uses are pinned by commit hash rather than by
+version tag. The server runs whichever image tag is set in its configuration, so promoting a
+tested build — or rolling back — means changing one tag after an explicit approval, not rebuilding.
+
+---
+
+## Tech stack
+
+| Layer | Technology |
 |---|---|
-| Application | Next.js 16, React 19, TypeScript |
-| Interface | Tailwind CSS 4, shadcn/ui, Motion, next-themes, Lucide |
-| Content UX | Tiptap editor, react-pageflip, Sonner |
-| Server | Server Components, Server Actions, Auth.js v5, Zod, sanitize-html |
-| Data | Prisma 7, SQLite for development/testing, PostgreSQL planned for production |
-| Media | Sharp and a central media model |
-| Internationalization | next-intl with `/tr` and `/en` routes |
-| Infrastructure | Linux, Nginx, PM2 |
+| Frontend | Next.js 16 (App Router, Server Components), React 19, TypeScript, Tailwind CSS 4, Motion, react-pageflip |
+| Backend | Server actions, Prisma ORM 7, SQLite (better-sqlite3), Auth.js 5, Zod 4, bcrypt |
+| Content | Tiptap 3 editor, sanitize-html, sharp, write-excel-file |
+| Delivery | Docker, GitHub Actions → GHCR, Caddy, mounted data volumes |
 
-## Deliberate Scope Boundaries
+---
 
-- The current product is a catalog and editorial platform, not an online checkout.
-- Book records can point to external stores and sales locations.
-- Commerce-ready fields exist in the model, but cart and payment flows are not presented as completed work.
-- Production launch depends on analytics identifiers, domain/infrastructure access, and legal-content review.
+## My role
 
+Developer on the Black Wool team. I built features across the public site and the admin,
+designed and set up the delivery pipeline — Docker image built and published by GitHub Actions,
+served behind Caddy with mounted data volumes — and took the site live on the publisher's domain
+together with my colleague.
 
-## Interface
+## What is not in this repository
 
-### Editorial dashboard
-
-![Admin overview](docs/screenshots/admin-overview.png)
-
-The administration entry point is organised around tasks rather than tables:
-add a book, publish an article, announce an event, manage retail points. The
-counters underneath report the live catalogue — 51 books, 44 authors and
-illustrators, 24 retail points and 490 media assets at the time of capture.
-
-### Book editor
-
-![Book editor](docs/screenshots/book-editor.png)
-
-One record combines catalogue metadata (ISBN, page count, physical dimensions,
-cover type, price, publication date), a rich-text description, contributors with
-explicit roles, categories, credits, and collection membership — plus a cover
-uploader that states the expected dimensions and lets the editor choose the crop
-region used in listings.
-
-### Per-page SEO
-
-![Per-page SEO](docs/screenshots/per-page-seo.png)
-
-SEO is a first-class editing surface rather than an afterthought. Every fixed
-page carries its own title, focus keyword and description with live character
-counters against the limits search engines actually apply, and a rendered
-preview of the resulting search result. Empty fields fall back to the site
-defaults instead of shipping blank tags.
-
-## Outcome
-
-Most planned website and administration capabilities are implemented. The
-remaining work is concentrated around release preparation, analytics,
-production infrastructure, and final stakeholder/legal approvals.
-
-The project demonstrates my experience with content modeling, multilingual
-architecture, authenticated administration, media workflows, SEO, deployment
-preparation, and iterative product development.
-
-## Repository Purpose
-
-This repository presents the engineering work without publishing proprietary
-application code or unpublished client content. It contains no production
-secrets and is not a deployable copy of the platform.
+Source code, credentials, admin URLs, subscriber and order data.
