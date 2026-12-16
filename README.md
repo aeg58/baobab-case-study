@@ -34,11 +34,11 @@ Black Wool Project · **Developer** · Live site: **[baobabyayinlari.com](https:
 | **Live since** | October 2026 on the publisher's own domain; the publisher enters and updates its content itself |
 | **Public site** | Book catalogue, book pages with in-browser page preview, authors & illustrators, events, articles, sales points, newsletter |
 | **Admin** | Books, authors, collections, homepage showcase, events, articles, media library, SEO per page, legal texts with revision history, subscribers |
-| **Codebase** | 39 relational models · 59 screens · ~54,000 lines of TypeScript · 1,780 commits |
+| **Codebase** | 39 relational models · 60 screens · ~56,700 lines of TypeScript · 1,921 commits |
 | **Search visibility** | Metadata on 21 routes, sitemap, robots, structured data (JSON-LD) in 12 schema.org types |
 | **Commerce** | Orders, payments, refunds, shipments and returns modelled; checkout is in preview and not yet open to customers |
 
-<sub>Measured from the repository on 28 Oct 2026.</sub>
+<sub>Codebase figures measured from the main branch on 16 Dec 2026.</sub>
 
 ---
 
@@ -128,7 +128,8 @@ while everything else stays cached.
 
 Books, authors and articles keep a **slug history**. When the publisher renames a title, the old
 address is stored and answers with a permanent redirect (308) to the new one; if a later item
-wants an old slug back, the history entry is released inside the same write.
+wants an old slug back, the history entry is released inside the same write. The publisher stays in control:
+when a title changes, the admin asks whether the address should change too.
 
 ```mermaid
 flowchart LR

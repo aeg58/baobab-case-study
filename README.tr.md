@@ -34,11 +34,11 @@ Black Wool Project · **Developer** · Canlı site: **[baobabyayinlari.com](http
 | **Canlıda** | Ekim 2026'dan beri, yayınevinin kendi alan adında; içeriği yayınevi kendisi giriyor ve güncelliyor |
 | **Herkese açık site** | Kitap kataloğu, tarayıcıda sayfa önizlemeli kitap sayfaları, yazarlar ve çizerler, etkinlikler, yazılar, satış noktaları, bülten |
 | **Yönetim paneli** | Kitaplar, yazarlar, koleksiyonlar, ana sayfa vitrini, etkinlikler, yazılar, medya kütüphanesi, sayfa başına SEO, sürüm geçmişli yasal metinler, aboneler |
-| **Kod tabanı** | 39 ilişkisel model · 59 ekran · ~54.000 satır TypeScript · 1.780 commit |
+| **Kod tabanı** | 39 ilişkisel model · 60 ekran · ~56.700 satır TypeScript · 1.921 commit |
 | **Arama görünürlüğü** | 21 yolda metadata, site haritası, robots, 12 schema.org türünde yapılandırılmış veri (JSON-LD) |
 | **Satış** | Sipariş, ödeme, iade, kargo ve iade talebi modellendi; ödeme akışı önizlemede, müşteriye henüz açık değil |
 
-<sub>28 Ekim 2026'da depodan ölçüldü.</sub>
+<sub>Kod tabanı sayıları 16 Aralık 2026'da ana daldan ölçüldü.</sub>
 
 ---
 
@@ -128,7 +128,8 @@ yeni bir sürüm çıkmadan görünüyor; geri kalan her şey önbellekte kalıy
 
 Kitaplar, yazarlar ve yazılar bir **adres (slug) geçmişi** tutuyor. Yayınevi bir kitabın adını
 değiştirdiğinde eski adres saklanıyor ve kalıcı yönlendirmeyle (308) yenisine gidiyor; sonradan
-başka bir kayıt eski adresi isterse geçmiş kaydı aynı yazma işleminde serbest bırakılıyor.
+başka bir kayıt eski adresi isterse geçmiş kaydı aynı yazma işleminde serbest bırakılıyor. Karar
+yayınevinde: ad değişince yönetim paneli adresin de değişip değişmeyeceğini soruyor.
 
 ```mermaid
 flowchart LR
