@@ -34,8 +34,8 @@ Black Wool Project · **Developer** · Live site: **[baobabyayinlari.com](https:
 | **Live since** | October 2026 on the publisher's own domain; the publisher enters and updates its content itself |
 | **Public site** | Book catalogue, book pages with in-browser page preview, authors & illustrators, events, articles, sales points, newsletter |
 | **Admin** | Books, authors, collections, homepage showcase, events, articles, media library, SEO per page, legal texts with revision history, subscribers |
-| **Codebase** | 39 relational models · 60 screens · ~56,700 lines of TypeScript · 1,921 commits |
-| **Search visibility** | Metadata on 21 routes, sitemap, robots, structured data (JSON-LD) in 12 schema.org types |
+| **Codebase** | 39 relational models · 60 screens · ~67,900 lines of TypeScript (src and scripts, 16 Dec 2026) · 1,921 commits |
+| **Search visibility** | Per-page metadata, sitemap, robots, structured data (JSON-LD), `llms.txt` |
 | **Commerce** | Orders, payments, refunds, shipments and returns modelled; checkout is in preview and not yet open to customers |
 
 <sub>Codebase figures measured from the main branch on 16 Dec 2026.</sub>
@@ -60,7 +60,7 @@ that are already shared or indexed.
 | **Authors & illustrators** | Profiles linked to every book they worked on |
 | **Editorial** | Articles and events, each linked to books; rich-text editor with images from the site's own library |
 | **Homepage showcase** | Hero slides and homepage sections ordered from the admin |
-| **SEO** | Per-page titles and descriptions, sitemap, robots, JSON-LD (`Book`, `Person`, `Event`, `Article`, `Organization`, `BreadcrumbList`, `Offer`…), an `llms.txt` for AI crawlers |
+| **SEO** | Per-page titles and descriptions, sitemap, robots, JSON-LD (`Book`, `Person`, `Event`, `Article`, `Organization`, `BreadcrumbList`…), an `llms.txt` for AI crawlers |
 | **Legal** | Privacy, terms and KVKK texts edited in the admin, every change kept as a revision |
 | **Newsletter** | Subscription and one-click unsubscribe; subscriber export to CSV/Excel |
 | **Commerce (preview)** | Price, discount and stock movements; order, payment, refund, shipment and return models; packing slip printout — not yet open to customers |
@@ -124,19 +124,21 @@ while everything else stays cached.
 
 ## Engineering decisions
 
-### 1. Changing a URL never breaks a shared link
+### 1. Renaming a book, author or article does not break a shared link
 
-Books, authors and articles keep a **slug history**. When the publisher renames a title, the old
-address is stored and answers with a permanent redirect (308) to the new one; if a later item
-wants an old slug back, the history entry is released inside the same write. The publisher stays in control:
-when a title changes, the admin asks whether the address should change too.
+Books, authors and articles keep a **slug history**. When the publisher renames one and accepts the
+new address, the old address is stored and answers with a permanent redirect to the new one; after
+several renames, every old address still leads to the latest. The publisher stays in control: when a
+title changes, the admin asks whether the address should change too (the box is ticked by default;
+if it is unticked, the address stays as it was). If a book goes back to an earlier address, that
+history entry is removed in the same write.
 
 ```mermaid
 flowchart LR
     O["/kitaplar/old-title"] --> Q{slug exists?}
     Q -- yes --> P[render book]
     Q -- no --> H{in slug history?}
-    H -- yes --> R308["308 → /kitaplar/new-title"]
+    H -- yes --> R308["permanent redirect → /kitaplar/new-title"]
     H -- no --> N[404]
 ```
 
@@ -153,12 +155,11 @@ the cover in its own ratio instead of cropping it, lists tell the browser the ri
 advance (no layout shift), and the dominant colour — softened into a usable range — becomes the
 accent of that book's page.
 
-### 4. Admin login has a brake
+### 4. Login attempts are limited
 
-Passwords are stored with bcrypt (cost 12). Failed logins are counted per e-mail **and** IP;
-after too many attempts that pair is locked for a period. This closed a gap found in our own
-security check: without it, unlimited attempts allowed both password guessing and CPU exhaustion
-through repeated bcrypt comparisons.
+Passwords are stored with bcrypt. Failed logins are counted per e-mail **and** IP; after too many
+attempts that pair is locked for a period, so unlimited attempts cannot be used for password
+guessing or to exhaust the CPU through repeated bcrypt comparisons.
 
 ### 5. Tests run before an image exists
 
