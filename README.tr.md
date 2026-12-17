@@ -34,8 +34,8 @@ Black Wool Project · **Developer** · Canlı site: **[baobabyayinlari.com](http
 | **Canlıda** | Ekim 2026'dan beri, yayınevinin kendi alan adında; içeriği yayınevi kendisi giriyor ve güncelliyor |
 | **Herkese açık site** | Kitap kataloğu, tarayıcıda sayfa önizlemeli kitap sayfaları, yazarlar ve çizerler, etkinlikler, yazılar, satış noktaları, bülten |
 | **Yönetim paneli** | Kitaplar, yazarlar, koleksiyonlar, ana sayfa vitrini, etkinlikler, yazılar, medya kütüphanesi, sayfa başına SEO, sürüm geçmişli yasal metinler, aboneler |
-| **Kod tabanı** | 39 ilişkisel model · 60 ekran · ~56.700 satır TypeScript · 1.921 commit |
-| **Arama görünürlüğü** | 21 yolda metadata, site haritası, robots, 12 schema.org türünde yapılandırılmış veri (JSON-LD) |
+| **Kod tabanı** | 39 ilişkisel model · 60 ekran · ~67.900 satır TypeScript (src ve scripts, 16 Aralık 2026) · 1.921 commit |
+| **Arama görünürlüğü** | Sayfa başına metadata, site haritası, robots, yapılandırılmış veri (JSON-LD), `llms.txt` |
 | **Satış** | Sipariş, ödeme, iade, kargo ve iade talebi modellendi; ödeme akışı önizlemede, müşteriye henüz açık değil |
 
 <sub>Kod tabanı sayıları 16 Aralık 2026'da ana daldan ölçüldü.</sub>
@@ -60,7 +60,7 @@ paylaşılmış ya da arama motorlarına girmiş bağlantıları bozmadan.
 | **Yazarlar ve çizerler** | Çalıştıkları her kitaba bağlı profiller |
 | **İçerik** | Kitaplara bağlı yazılar ve etkinlikler; görselleri sitenin kendi kütüphanesinden gelen zengin metin editörü |
 | **Ana sayfa vitrini** | Panelden sıralanan kahraman slaytları ve ana sayfa bölümleri |
-| **SEO** | Sayfa başına başlık ve açıklama, site haritası, robots, JSON-LD (`Book`, `Person`, `Event`, `Article`, `Organization`, `BreadcrumbList`, `Offer`…), yapay zekâ tarayıcıları için `llms.txt` |
+| **SEO** | Sayfa başına başlık ve açıklama, site haritası, robots, JSON-LD (`Book`, `Person`, `Event`, `Article`, `Organization`, `BreadcrumbList`…), yapay zekâ tarayıcıları için `llms.txt` |
 | **Yasal metinler** | Gizlilik, kullanım koşulları ve KVKK metinleri panelden düzenlenir, her değişiklik bir sürüm olarak saklanır |
 | **Bülten** | Abonelik ve tek tıkla abonelikten çıkış; aboneleri CSV/Excel olarak dışa aktarma |
 | **Satış (önizleme)** | Fiyat, indirim ve stok hareketleri; sipariş, ödeme, iade, kargo ve iade talebi modelleri; paketleme fişi çıktısı — müşteriye henüz açık değil |
@@ -124,19 +124,21 @@ yeni bir sürüm çıkmadan görünüyor; geri kalan her şey önbellekte kalıy
 
 ## Mühendislik kararları
 
-### 1. Adres değişince paylaşılmış bağlantı kırılmıyor
+### 1. Kitap, yazar ya da yazının adresi değişince paylaşılmış bağlantı kırılmıyor
 
-Kitaplar, yazarlar ve yazılar bir **adres (slug) geçmişi** tutuyor. Yayınevi bir kitabın adını
-değiştirdiğinde eski adres saklanıyor ve kalıcı yönlendirmeyle (308) yenisine gidiyor; sonradan
-başka bir kayıt eski adresi isterse geçmiş kaydı aynı yazma işleminde serbest bırakılıyor. Karar
-yayınevinde: ad değişince yönetim paneli adresin de değişip değişmeyeceğini soruyor.
+Kitaplar, yazarlar ve yazılar bir **adres (slug) geçmişi** tutuyor. Yayınevi bir kaydın adını
+değiştirip yeni adresi kabul ettiğinde eski adres saklanıyor ve kalıcı yönlendirmeyle yenisine
+gidiyor; ad birkaç kez değişse de bütün eski adresler en sonuncuya çıkıyor. Karar yayınevinde: ad
+değişince panel adresin de değişip değişmeyeceğini soruyor (kutu varsayılan olarak işaretli; işaret
+kaldırılırsa adres olduğu gibi kalıyor). Bir kitap eski adresine dönerse o geçmiş kaydı aynı yazma
+işleminde siliniyor.
 
 ```mermaid
 flowchart LR
     O["/kitaplar/eski-ad"] --> Q{adres var mı?}
     Q -- evet --> P[kitabı göster]
     Q -- hayır --> H{geçmişte var mı?}
-    H -- evet --> R308["308 → /kitaplar/yeni-ad"]
+    H -- evet --> R308["kalıcı yönlendirme → /kitaplar/yeni-ad"]
     H -- hayır --> N[404]
 ```
 
@@ -154,12 +156,11 @@ kırpmak yerine kendi oranında çerçeveliyor, listeler tarayıcıya doğru gö
 söylüyor (sayfa kaymıyor) ve kullanılabilir bir aralığa yumuşatılmış baskın renk o kitabın
 sayfasının vurgu rengi oluyor.
 
-### 4. Panel girişinin bir freni var
+### 4. Giriş denemeleri sınırlı
 
-Parolalar bcrypt ile (maliyet 12) saklanıyor. Hatalı girişler e-posta **ve** IP çiftine göre
-sayılıyor; çok fazla denemeden sonra o çift bir süre kilitleniyor. Bu, kendi güvenlik
-ölçümümüzde bulunan bir açığı kapattı: sınırsız deneme hem parola tahminine hem de her denemede
-çalışan bcrypt karşılaştırmasıyla sunucuyu yormaya açıktı.
+Parolalar bcrypt ile saklanıyor. Hatalı girişler e-posta **ve** IP çiftine göre sayılıyor; çok
+fazla denemeden sonra o çift bir süre kilitleniyor. Böylece sınırsız denemeyle parola tahmin
+edilemiyor ve her denemede çalışan bcrypt karşılaştırmasıyla sunucu yorulamıyor.
 
 ### 5. İmaj ancak sınavlar geçince var oluyor
 
